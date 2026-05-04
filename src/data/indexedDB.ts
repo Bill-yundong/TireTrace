@@ -224,21 +224,14 @@ export async function getActiveAlerts(levels?: string[]): Promise<Alert[]> {
   return new Promise((resolve, reject) => {
     const transaction = db.transaction(OBJECT_STORES.ALERTS, 'readonly');
     const store = transaction.objectStore(OBJECT_STORES.ALERTS);
-    const index = store.index('acknowledged');
-    const results: Alert[] = [];
-    const request = index.openCursor(IDBKeyRange.only(false));
+    const request = store.getAll();
     
     request.onsuccess = () => {
-      const cursor = request.result;
-      if (cursor) {
-        const alert: Alert = cursor.value;
-        if (!levels || levels.includes(alert.level)) {
-          results.push(alert);
-        }
-        cursor.continue();
-      } else {
-        resolve(results.sort((a, b) => b.timestamp - a.timestamp));
+      let results: Alert[] = request.result.filter((alert: Alert) => !alert.acknowledged);
+      if (levels) {
+        results = results.filter((alert: Alert) => levels.includes(alert.level));
       }
+      resolve(results.sort((a, b) => b.timestamp - a.timestamp));
     };
     request.onerror = () => reject(request.error);
   });

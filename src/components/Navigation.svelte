@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount, onDestroy } from 'svelte';
   import type { BusinessSystem } from '../types';
   import { activeAlerts, emergencyAlerts, criticalAlerts } from '../stores';
 
@@ -15,16 +16,26 @@
   let emergencyCount = 0;
   let criticalCount = 0;
 
-  activeAlerts.subscribe(alerts => {
-    alertCount = alerts.length;
+  let unsubActive: (() => void) | null = null;
+  let unsubEmergency: (() => void) | null = null;
+  let unsubCritical: (() => void) | null = null;
+
+  onMount(() => {
+    unsubActive = activeAlerts.subscribe((alerts) => {
+      alertCount = alerts.length;
+    });
+    unsubEmergency = emergencyAlerts.subscribe((alerts) => {
+      emergencyCount = alerts.length;
+    });
+    unsubCritical = criticalAlerts.subscribe((alerts) => {
+      criticalCount = alerts.length;
+    });
   });
 
-  emergencyAlerts.subscribe(alerts => {
-    emergencyCount = alerts.length;
-  });
-
-  criticalAlerts.subscribe(alerts => {
-    criticalCount = alerts.length;
+  onDestroy(() => {
+    unsubActive?.();
+    unsubEmergency?.();
+    unsubCritical?.();
   });
 
   function handleClick(system: BusinessSystem) {
