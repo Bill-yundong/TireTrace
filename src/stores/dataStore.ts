@@ -149,8 +149,8 @@ class DataStore {
 
         const basePressure = 750 + Math.random() * 100;
         const baseTemperature = 40 + Math.random() * 20;
-        
-        for (let i = 0; i < 10; i++) {
+
+        for (let i = 0; i < 50; i++) {
           const sensorData: SensorData = {
             id: `${sensorId}-${Date.now() - i * 300000}`,
             tireId,
@@ -158,8 +158,8 @@ class DataStore {
             fleetId,
             locationId: `loc-${fleetId}`,
             timestamp: Date.now() - i * 300000,
-            pressure: basePressure + (Math.random() - 0.5) * 30,
-            temperature: baseTemperature + (Math.random() - 0.5) * 10,
+            pressure: Math.max(650, Math.min(950, basePressure + (Math.random() - 0.5) * 30 + Math.sin(i / 5) * 15)),
+            temperature: Math.max(20, Math.min(90, baseTemperature + (Math.random() - 0.5) * 10 + Math.cos(i / 8) * 5)),
             batteryLevel: 85 + Math.random() * 15,
             signalStrength: 70 + Math.random() * 30,
           };
@@ -173,12 +173,54 @@ class DataStore {
     const tireMetadataMap = new Map(tireMetadataList.map(t => [t.tireId, t]));
     const sensorDataMap = new Map(sensorDataList.map(s => [s.id, s]));
 
+    const mockAlerts: Alert[] = [];
+    const alertTypes = ['low_pressure', 'high_pressure', 'high_temperature', 'rapid_leak', 'battery_low'] as const;
+    const alertLevels = ['warning', 'critical', 'emergency'] as const;
+    const alertMessages: Record<string, string> = {
+      low_pressure: '胎压过低',
+      high_pressure: '胎压过高',
+      high_temperature: '温度过高',
+      rapid_leak: '快速漏气',
+      battery_low: '传感器电量不足',
+    };
+
+    for (let i = 0; i < 20; i++) {
+      const tire = tireMetadataList[i % tireMetadataList.length];
+      const vehicle = vehicles.find(v => v.vehicleId === tire.vehicleId)!;
+      const type = alertTypes[i % alertTypes.length];
+      const level = alertLevels[i % alertLevels.length];
+
+      mockAlerts.push({
+        id: `alert-${String(i + 1).padStart(3, '0')}`,
+        timestamp: Date.now() - Math.floor(Math.random() * 86400000),
+        sensorId: `sensor-${tire.tireId}`,
+        tireId: tire.tireId,
+        vehicleId: tire.vehicleId,
+        fleetId: vehicle.fleetId,
+        level,
+        type,
+        message: `${alertMessages[type]} - ${tire.position}`,
+        value: type === 'low_pressure' ? 680 + Math.random() * 30
+             : type === 'high_pressure' ? 900 + Math.random() * 50
+             : type === 'high_temperature' ? 78 + Math.random() * 15
+             : type === 'rapid_leak' ? 5 + Math.random() * 10
+             : 15 + Math.random() * 10,
+        threshold: type === 'low_pressure' ? 720
+                 : type === 'high_pressure' ? 880
+                 : type === 'high_temperature' ? 75
+                 : type === 'rapid_leak' ? 5
+                 : 20,
+        acknowledged: i > 15,
+      });
+    }
+
     this.store.update(state => ({
       ...state,
       vehicles: vehiclesMap,
       fleets: fleetsMap,
       tireMetadata: tireMetadataMap,
       sensorData: sensorDataMap,
+      alerts: mockAlerts,
       lastUpdate: Date.now(),
     }));
   }

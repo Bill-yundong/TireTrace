@@ -5,6 +5,7 @@
   import LogisticsPanel from './components/LogisticsPanel.svelte';
   import WarehousePanel from './components/WarehousePanel.svelte';
   import MaintenancePanel from './components/MaintenancePanel.svelte';
+  import AnalyticsPanel from './components/AnalyticsPanel.svelte';
   import { dataStore } from './stores/dataStore';
   import type { BusinessSystem } from './types/sensor';
 
@@ -28,6 +29,8 @@
       <WarehousePanel />
     {:else if currentSystem === 'maintenance'}
       <MaintenancePanel />
+    {:else if currentSystem === 'analytics'}
+      <AnalyticsPanel />
     {:else}
       <Dashboard />
     {/if}

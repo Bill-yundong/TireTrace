@@ -10,6 +10,7 @@
     { system: 'logistics', label: '物流调度', icon: '🚚' },
     { system: 'warehouse', label: '仓储管理', icon: '🏭' },
     { system: 'maintenance', label: '维保服务', icon: '🔧' },
+    { system: 'analytics', label: '数据分析', icon: '📈' },
   ];
 
   let alertCount = 0;

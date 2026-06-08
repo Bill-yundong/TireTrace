@@ -3,7 +3,7 @@ export type TireId = string;
 export type VehicleId = string;
 export type FleetId = string;
 export type LocationId = string;
-export type BusinessSystem = 'logistics' | 'warehouse' | 'maintenance';
+export type BusinessSystem = 'logistics' | 'warehouse' | 'maintenance' | 'analytics';
 export type AlertLevel = 'normal' | 'warning' | 'critical' | 'emergency';
 
 export interface SensorData {
